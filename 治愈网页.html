@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>治愈小角落 🌸</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        #container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: linear-gradient(135deg, #FFF5F7 0%, #F0E6FF 100%);
+            transition: background 1.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #container.warm-bg {
+            background: linear-gradient(145deg, #FFD9C7 0%, #FBC8D5 40%, #E8D0F0 100%);
+        }
+
+        #container.warm-bg::after {
+            content: '';
+            position: absolute;
+            top: -30%;
+            right: -20%;
+            width: 70%;
+            height: 70%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.25) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            animation: glowBreath 8s ease-in-out infinite alternate;
+        }
+
+        /* ========== 开场白 ========== */
+        #openingLine {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 6;
+            display: none;
+            font-family: '华文楷体', 'KaiTi', '楷体', 'STKaiti', 'cursive', 'Bradley Hand', 'Comic Sans MS', cursive;
+            font-size: 28px;
+            color: #5A4A5A;
+            text-align: center;
+            line-height: 1.8;
+            padding: 0 30px;
+            text-shadow: 0 2px 12px rgba(255, 255, 255, 0.4);
+            opacity: 0;
+            transition: opacity 1.2s ease;
+            pointer-events: none;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        #openingLine.show {
+            opacity: 1;
+        }
+
+        #openingLine.fade-out {
+            opacity: 0;
+        }
+
+        /* ========== 滚动文字区域 ========== */
+        #scrollArea {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            overflow: hidden;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        #scrollContent {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 40px 24px 80px 24px;
+            transform: translateY(100vh);
+            transition: none;
+        }
+
+        .healing-text {
+            font-family: '华文楷体', 'KaiTi', '楷体', 'STKaiti', 'cursive', 'Bradley Hand', 'Comic Sans MS', cursive;
+            font-size: 24px;
+            color: #2C3E50;
+            line-height: 1.9;
+            margin-bottom: 40px;
+            text-align: center;
+            font-weight: 400;
+            letter-spacing: 0.03em;
+            text-shadow: 0 1px 8px rgba(255, 255, 255, 0.5);
+        }
+
+        .healing-text:nth-last-child(1),
+        .healing-text:nth-last-child(2) {
+            font-size: 26px;
+            color: #B34B6A;
+            font-weight: 500;
+            text-shadow: 0 2px 12px rgba(255, 200, 200, 0.3);
+        }
+
+        .healing-text:last-child {
+            margin-bottom: 60px;
+        }
+
+        /* ========== 按钮 ========== */
+        #healBtn {
+            margin-top: auto;
+            margin-bottom: 40px;
+            z-index: 10;
+            width: min(320px, 75vw);
+            height: 64px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            outline: none;
+            color: #3D3D3D;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            line-height: 1.4;
+            transition: opacity 0.6s ease, transform 0.6s ease, box-shadow 0.3s ease;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06), 0 0 40px rgba(255, 182, 193, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+            padding: 0 24px;
+            text-shadow: 0 1px 4px rgba(255, 255, 255, 0.3);
+            user-select: none;
+        }
+
+        #healBtn:hover {
+            transform: scale(1.03);
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.08), 0 0 60px rgba(255, 182, 193, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+
+        #healBtn.hidden {
+            opacity: 0;
+            transform: scale(0.9);
+            pointer-events: none;
+            box-shadow: none;
+        }
+
+        /* ========== 音乐 ========== */
+        #bgMusic {
+            position: absolute;
+            width: 0;
+            height: 0;
+            opacity: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        /* ========== 光晕动画 ========== */
+        @keyframes glowBreath {
+            0% {
+                opacity: 0.3;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 0.7;
+                transform: scale(1.15);
+            }
+        }
+
+        /* ========== 手机适配 ========== */
+        @media (max-width: 600px) {
+            #healBtn {
+                width: min(280px, 80vw);
+                height: 56px;
+                font-size: 16px;
+                margin-bottom: 30px;
+                border-radius: 14px;
+            }
+            .healing-text {
+                font-size: 20px;
+                margin-bottom: 32px;
+                line-height: 1.8;
+            }
+            .healing-text:nth-last-child(1),
+            .healing-text:nth-last-child(2) {
+                font-size: 22px;
+            }
+            #scrollContent {
+                padding: 30px 16px 60px 16px;
+            }
+            #openingLine {
+                font-size: 22px;
+                padding: 0 20px;
+                width: 92%;
+            }
+        }
+
+        @media (max-width: 400px) {
+            #healBtn {
+                width: min(220px, 85vw);
+                height: 50px;
+                font-size: 14px;
+                margin-bottom: 24px;
+                border-radius: 12px;
+            }
+            .healing-text {
+                font-size: 17px;
+                margin-bottom: 26px;
+                line-height: 1.7;
+            }
+            .healing-text:nth-last-child(1),
+            .healing-text:nth-last-child(2) {
+                font-size: 19px;
+            }
+            #scrollContent {
+                padding: 24px 12px 50px 12px;
+            }
+            #openingLine {
+                font-size: 19px;
+                padding: 0 16px;
+            }
+        }
+
+        @media (max-height: 500px) and (orientation: landscape) {
+            #healBtn {
+                margin-bottom: 20px;
+                height: 48px;
+                font-size: 15px;
+                width: min(240px, 60vw);
+            }
+            .healing-text {
+                font-size: 18px;
+                margin-bottom: 24px;
+            }
+            .healing-text:nth-last-child(1),
+            .healing-text:nth-last-child(2) {
+                font-size: 20px;
+            }
+            #scrollContent {
+                padding: 20px 16px 40px 16px;
+            }
+            #openingLine {
+                font-size: 20px;
+            }
+        }
+
+        /* 初始背景光晕 */
+        #container::before {
+            content: '';
+            position: absolute;
+            top: -20%;
+            right: -10%;
+            width: 60%;
+            height: 60%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            animation: glowBreath 6s ease-in-out infinite alternate;
+        }
+
+        #healBtn,
+        #scrollArea {
+            z-index: 10;
+        }
+
+        #scrollArea {
+            z-index: 5;
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+
+        <!-- ===== 开场白（无符号） ===== -->
+        <div id="openingLine">
+            嘿，朋友。<br>我知道你现在可能心里有点沉。<br>没关系，这里有一些话，<br>希望能轻轻接住你。
+        </div>
+
+        <!-- ===== 滚动文字区域 ===== -->
+        <div id="scrollArea">
+            <div id="scrollContent">
+                <p class="healing-text">每一颗星星都在为你闪烁，你从来都不是一个人。</p>
+                <p class="healing-text">今天的你已经很努力了，明天会有更多美好等着你。</p>
+                <p class="healing-text">你的存在本身就是一种美好，值得被这个世界温柔以待。</p>
+                <p class="healing-text">难过的时候记得看看天空，它那么大，一定能包容你所有的情绪。</p>
+                <p class="healing-text">你比你想象的更坚强，也比你想象的更值得被爱。</p>
+                <p class="healing-text">生活有时会下雨，但雨后总会有彩虹，而你就是那道最温暖的光。</p>
+                <p class="healing-text">不要害怕慢一点，每一步都算数，你正在成为更好的自己。</p>
+                <p class="healing-text">你的笑容有治愈的力量，记得多对自己笑一笑。</p>
+                <p class="healing-text">这个世界很大，但总有一个角落为你亮着灯，总有人在意你。</p>
+                <p class="healing-text">所有的经历都是礼物，它们让你变得更丰富、更温柔。</p>
+                <p class="healing-text">你值得所有的美好，请相信，你配得上这世间所有的温柔。</p>
+                <p class="healing-text">无论今天如何，明天又是崭新的一天，太阳会照常升起，而你也会越来越好。</p>
+                <p class="healing-text">要记得，你永远是被爱着的，你本身就是一束光。</p>
+                <p class="healing-text">别伤心了，这世上总有人会安慰你。</p>
+                <p class="healing-text">听完这首歌就去拥抱世界好吗</p>
+            </div>
+        </div>
+
+        <!-- ===== 按钮 ===== -->
+        <button id="healBtn">点开这里就不能伤心了 ✨</button>
+
+        <!-- ===== 音乐 ===== -->
+        <audio id="bgMusic" loop preload="auto">
+            <source src="http://music.163.com/song/media/outer/url?id=2692445514.mp3" type="audio/mpeg">
+            您的浏览器不支持音频播放，请更换浏览器。
+        </audio>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var btn = document.getElementById('healBtn');
+            var scrollArea = document.getElementById('scrollArea');
+            var scrollContent = document.getElementById('scrollContent');
+            var container = document.getElementById('container');
+            var bgMusic = document.getElementById('bgMusic');
+            var openingLine = document.getElementById('openingLine');
+
+            var lastText = scrollContent.querySelector('.healing-text:last-child');
+
+            btn.addEventListener('click', function() {
+                // 1. 按钮消失
+                btn.classList.add('hidden');
+
+                // 2. 背景变暖
+                container.classList.add('warm-bg');
+
+                // 3. 显示开场白（淡入）
+                openingLine.style.display = 'block';
+                void openingLine.offsetWidth;
+                openingLine.classList.add('show');
+
+                // 4. 播放音乐
+                bgMusic.play().then(function() {
+                    console.log('🎵 音乐已开始播放 ~');
+                }).catch(function(error) {
+                    console.log('⚠️ 音乐播放失败，可能是链接失效。', error);
+                });
+
+                console.log('🌟 治愈角落已开启，愿你感到温暖！');
+
+                // 5. 2.8秒后开场白淡出，然后开始滚动
+                setTimeout(function() {
+                    openingLine.classList.remove('show');
+                    openingLine.classList.add('fade-out');
+
+                    setTimeout(function() {
+                        openingLine.style.display = 'none';
+                        scrollArea.style.display = 'block';
+                        startRolling();
+                    }, 1200);
+
+                }, 2800);
+            });
+
+            // ===== 滚动动画（第二版速度 28 秒） =====
+            function startRolling() {
+                var viewportHeight = window.innerHeight;
+                var startTime = null;
+                var duration = 28000;
+                var startY = viewportHeight * 1.2;
+
+                scrollContent.style.transform = 'translateY(' + startY + 'px)';
+                var isStopped = false;
+                var animationId = null;
+
+                function linear(t) {
+                    return t;
+                }
+
+                function animate(timestamp) {
+                    if (isStopped) return;
+
+                    if (startTime === null) {
+                        startTime = timestamp;
+                    }
+
+                    var elapsed = timestamp - startTime;
+                    var progress = Math.min(elapsed / duration, 1);
+
+                    var eased = linear(progress);
+                    var currentY = startY - (startY * eased);
+
+                    scrollContent.style.transform = 'translateY(' + currentY + 'px)';
+
+                    var rect = lastText.getBoundingClientRect();
+                    var textCenterY = rect.top + rect.height / 2;
+                    var viewportCenterY = viewportHeight / 2;
+
+                    if (textCenterY <= viewportCenterY || progress >= 1) {
+                        isStopped = true;
+                        if (animationId) {
+                            cancelAnimationFrame(animationId);
+                            animationId = null;
+                        }
+                        console.log('🎯 定格！"听完这首歌就去拥抱世界好吗" 已在屏幕中央');
+                        return;
+                    }
+
+                    animationId = requestAnimationFrame(animate);
+                }
+
+                animationId = requestAnimationFrame(animate);
+            }
+        });
+    </script>
+</body>
+</html>
